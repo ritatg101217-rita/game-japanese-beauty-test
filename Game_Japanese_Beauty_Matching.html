@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>日本美容院用語 - 連連看遊戲 | Rita sensei</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Noto Sans JP', sans-serif;
+            background: linear-gradient(135deg, #FFF2ED 0%, #ffe8dc 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .game-container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(242, 157, 133, 0.15);
+            padding: 40px 30px;
+            max-width: 800px;
+            width: 100%;
+        }
+
+        .game-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .game-title {
+            font-size: 32px;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .game-subtitle {
+            font-size: 16px;
+            color: #F29D85;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+
+        .game-stats {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-bottom: 20px;
+        }
+
+        .stat-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: #999;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 5px;
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: #F29D85;
+        }
+
+        .timer {
+            display: inline-block;
+            padding: 5px 15px;
+            background: #FFF2ED;
+            border-radius: 20px;
+            border: 2px solid #F29D85;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #eee;
+            border-radius: 4px;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #F29D85, #ff6b6b);
+            transition: width 0.3s ease;
+        }
+
+        .game-board {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            margin-bottom: 30px;
+        }
+
+        .game-column {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .column-label {
+            font-size: 14px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 5px;
+            text-align: center;
+        }
+
+        .game-item {
+            padding: 15px;
+            border-radius: 10px;
+            border: 2px solid #F29D85;
+            background: white;
+            cursor: pointer;
+            font-size: 14px;
+            text-align: center;
+            line-height: 1.5;
+            transition: all 0.3s ease;
+            user-select: none;
+            font-weight: 500;
+        }
+
+        .game-item:hover:not(.matched) {
+            background: #FFF2ED;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(242, 157, 133, 0.2);
+        }
+
+        .game-item.selected {
+            background: #F29D85;
+            color: white;
+            border-color: #F29D85;
+            transform: scale(1.05);
+        }
+
+        .game-item.matched {
+            background: linear-gradient(135deg, #90EE90, #7EC87E);
+            color: white;
+            border-color: #7EC87E;
+            cursor: default;
+            opacity: 1;
+        }
+
+        .game-item.matched::after {
+            content: " ✓";
+            font-weight: 700;
+        }
+
+        .chinese-item {
+            font-size: 14px;
+        }
+
+        .japanese-item {
+            font-size: 13px;
+        }
+
+        .game-status {
+            text-align: center;
+            font-size: 16px;
+            color: #F29D85;
+            font-weight: 600;
+            margin-bottom: 25px;
+            min-height: 30px;
+        }
+
+        .game-status.success {
+            color: #90EE90;
+            font-size: 18px;
+        }
+
+        .game-status.error {
+            color: #ff6b6b;
+        }
+
+        .game-controls {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 12px 30px;
+            border-radius: 10px;
+            border: none;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn-primary {
+            background: #F29D85;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #e87d65;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(242, 157, 133, 0.3);
+        }
+
+        .btn-secondary {
+            background: #FFF2ED;
+            color: #F29D85;
+            border: 2px solid #F29D85;
+        }
+
+        .btn-secondary:hover {
+            background: #ffe8dc;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .completion-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .completion-modal.show {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 40px 30px;
+            border-radius: 20px;
+            text-align: center;
+            max-width: 400px;
+            animation: slideUp 0.5s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .modal-emoji {
+            font-size: 60px;
+            margin-bottom: 15px;
+        }
+
+        .modal-title {
+            font-size: 28px;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .modal-text {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 10px;
+            line-height: 1.6;
+        }
+
+        .modal-stats {
+            background: #FFF2ED;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+
+        .modal-stat-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            font-size: 13px;
+        }
+
+        .modal-stat-label {
+            color: #666;
+        }
+
+        .modal-stat-value {
+            font-weight: 700;
+            color: #F29D85;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+        }
+
+        .footer-text {
+            font-size: 13px;
+            color: #999;
+            margin-bottom: 10px;
+        }
+
+        .social-links {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        .social-link {
+            font-size: 12px;
+            color: #F29D85;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .social-link:hover {
+            text-decoration: underline;
+        }
+
+        @media (max-width: 600px) {
+            .game-container {
+                padding: 25px 20px;
+            }
+
+            .game-title {
+                font-size: 24px;
+            }
+
+            .game-board {
+                gap: 20px;
+            }
+
+            .game-item {
+                padding: 12px;
+                font-size: 13px;
+            }
+
+            .game-stats {
+                gap: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <div class="game-header">
+            <div class="game-title">
+                <span>🎮</span>
+                日本美容院用語遊戲
+            </div>
+            <div class="game-subtitle">連連看 - 配對中文和日文</div>
+
+            <div class="game-stats">
+                <div class="stat-item">
+                    <span class="stat-label">已配對</span>
+                    <span class="stat-value" id="matchCount">0/5</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">耗時</span>
+                    <span class="stat-value timer" id="timer">00:00</span>
+                </div>
+            </div>
+
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+            </div>
+        </div>
+
+        <div class="game-board">
+            <!-- Chinese Column -->
+            <div>
+                <div class="column-label">中文</div>
+                <div class="game-column" id="chineseColumn">
+                    <div class="game-item chinese-item" data-pair="0">我想預約○月○日</div>
+                    <div class="game-item chinese-item" data-pair="1">想要剪短髮</div>
+                    <div class="game-item chinese-item" data-pair="2">想要燙頭髮</div>
+                    <div class="game-item chinese-item" data-pair="3">剪瀏海</div>
+                    <div class="game-item chinese-item" data-pair="4">想要讓頭髮變亮</div>
+                </div>
+            </div>
+
+            <!-- Japanese Column -->
+            <div>
+                <div class="column-label">日文</div>
+                <div class="game-column" id="japaneseColumn">
+                    <div class="game-item japanese-item" data-pair="2">パーマを<br>かけたい</div>
+                    <div class="game-item japanese-item" data-pair="4">髪色を<br>明るくしたい</div>
+                    <div class="game-item japanese-item" data-pair="0">○月○日に<br>予約したいです</div>
+                    <div class="game-item japanese-item" data-pair="1">ショートに<br>したい</div>
+                    <div class="game-item japanese-item" data-pair="3">前髪カット</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="game-status" id="gameStatus">點擊開始配對！</div>
+
+        <div class="game-controls">
+            <button class="btn btn-primary" onclick="resetGame()">🔄 重新開始</button>
+            <button class="btn btn-secondary" onclick="showInstructions()">❓ 遊戲說明</button>
+        </div>
+
+        <div class="footer">
+            <div class="footer-text">想學習更多日文？</div>
+            <div class="social-links">
+                <a href="#" class="social-link">📱 追蹤 @rita_nihongo</a>
+                <a href="#" class="social-link">💬 留言「日本美容院」</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Completion Modal -->
+    <div class="completion-modal" id="completionModal">
+        <div class="modal-content">
+            <div class="modal-emoji">🎉</div>
+            <div class="modal-title">完成！</div>
+            <div class="modal-text">
+                你已成功配對所有<br>日本美容院用語！
+            </div>
+            <div class="modal-stats">
+                <div class="modal-stat-item">
+                    <span class="modal-stat-label">配對數</span>
+                    <span class="modal-stat-value">5 / 5</span>
+                </div>
+                <div class="modal-stat-item">
+                    <span class="modal-stat-label">耗時</span>
+                    <span class="modal-stat-value" id="finalTime">--:--</span>
+                </div>
+            </div>
+            <div class="modal-text" style="color: #F29D85; font-weight: 600;">
+                🌟 下次去日本美容院<br>
+                你就能自信地用日文溝通了！
+            </div>
+            <button class="btn btn-primary" style="width: 100%; margin-top: 15px;" onclick="resetGame()">
+                再玩一次
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // Game State
+        let selectedItems = [];
+        let matchedPairs = new Set();
+        let startTime = null;
+        let timerInterval = null;
+
+        // Game Items
+        const gameItems = document.querySelectorAll('.game-item');
+        const gameStatus = document.getElementById('gameStatus');
+        const matchCountDisplay = document.getElementById('matchCount');
+        const progressFill = document.getElementById('progressFill');
+        const timerDisplay = document.getElementById('timer');
+        const completionModal = document.getElementById('completionModal');
+
+        // Initialize Game
+        function initGame() {
+            startTime = Date.now();
+            startTimer();
+            gameStatus.textContent = '點擊開始配對！';
+            gameStatus.className = 'game-status';
+        }
+
+        // Add click listeners
+        gameItems.forEach(item => {
+            item.addEventListener('click', function() {
+                if (this.classList.contains('matched')) return;
+                if (selectedItems.length >= 2) return;
+
+                if (selectedItems.includes(this)) {
+                    this.classList.remove('selected');
+                    selectedItems = selectedItems.filter(el => el !== this);
+                    return;
+                }
+
+                this.classList.add('selected');
+                selectedItems.push(this);
+
+                if (selectedItems.length === 2) {
+                    setTimeout(checkMatch, 300);
+                }
+            });
+        });
+
+        // Check if pair matches
+        function checkMatch() {
+            const [item1, item2] = selectedItems;
+            const pair1 = item1.dataset.pair;
+            const pair2 = item2.dataset.pair;
+
+            if (pair1 === pair2) {
+                // Success
+                item1.classList.remove('selected');
+                item2.classList.remove('selected');
+                item1.classList.add('matched');
+                item2.classList.add('matched');
+                matchedPairs.add(pair1);
+
+                updateProgress();
+                gameStatus.textContent = '✅ 配對成功！';
+                gameStatus.className = 'game-status success';
+
+                if (matchedPairs.size === 5) {
+                    completeGame();
+                }
+            } else {
+                // Failure
+                gameStatus.textContent = '❌ 再試一次！';
+                gameStatus.className = 'game-status error';
+                setTimeout(() => {
+                    item1.classList.remove('selected');
+                    item2.classList.remove('selected');
+                    gameStatus.textContent = '繼續加油！';
+                    gameStatus.className = 'game-status';
+                }, 800);
+            }
+            selectedItems = [];
+        }
+
+        // Update progress
+        function updateProgress() {
+            const progress = (matchedPairs.size / 5) * 100;
+            progressFill.style.width = progress + '%';
+            matchCountDisplay.textContent = `${matchedPairs.size}/5`;
+        }
+
+        // Timer
+        function startTimer() {
+            timerInterval = setInterval(() => {
+                const elapsed = Math.floor((Date.now() - startTime) / 1000);
+                const minutes = Math.floor(elapsed / 60);
+                const seconds = elapsed % 60;
+                timerDisplay.textContent =
+                    `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+            }, 100);
+        }
+
+        function stopTimer() {
+            clearInterval(timerInterval);
+        }
+
+        // Complete Game
+        function completeGame() {
+            stopTimer();
+            setTimeout(() => {
+                document.getElementById('finalTime').textContent = timerDisplay.textContent;
+                completionModal.classList.add('show');
+            }, 500);
+        }
+
+        // Reset Game
+        function resetGame() {
+            selectedItems = [];
+            matchedPairs.clear();
+
+            gameItems.forEach(item => {
+                item.classList.remove('selected', 'matched');
+            });
+
+            completionModal.classList.remove('show');
+            matchCountDisplay.textContent = '0/5';
+            progressFill.style.width = '0%';
+            timerDisplay.textContent = '00:00';
+            stopTimer();
+
+            initGame();
+        }
+
+        // Instructions
+        function showInstructions() {
+            alert(`遊戲說明：
+
+1️⃣ 點擊左側中文句子
+2️⃣ 再點擊右側對應的日文句子
+3️⃣ 配對成功會轉綠色 ✓
+4️⃣ 配對失敗可以重新選擇
+5️⃣ 全部配對完成即遊戲結束！
+
+💡 小技巧：
+- 先從你最熟悉的詞彙開始
+- 排除法可以幫助找到答案
+- 多玩幾次會更快速！
+
+加油！ 💪`);
+        }
+
+        // Start game on load
+        window.addEventListener('load', initGame);
+    </script>
+</body>
+</html>
